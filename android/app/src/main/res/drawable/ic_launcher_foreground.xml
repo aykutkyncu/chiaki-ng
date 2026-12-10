@@ -1,46 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Uygulama simgesi: konuşma balonu + iki altyazı satırı (çeviri) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="412.58884"
-    android:viewportHeight="412.58887">
-  <group android:translateX="-200.10559"
-      android:translateY="70.82775">
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Balon gövdesi ve kuyruğu -->
     <path
-        android:pathData="m365.238,60.458 l-10.055,21.196 -5.804,12.235L0,93.889l-0,83.155l387.31,0l19.09,28.908 19.09,-28.908l387.31,0l-0,-83.155l-349.379,0l-5.804,-12.235 -10.055,-21.196 -10.056,21.196 -5.804,12.235l-25.302,0 -25.302,0l-5.804,-12.235z"
-        android:strokeAlpha="1"
-        android:strokeLineJoin="miter"
-        android:strokeWidth="0.26458332"
-        android:fillColor="#162d50"
-        android:strokeColor="#00000000"
-        android:strokeLineCap="butt"/>
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,32 L72,32 Q80,32 80,40 L80,62 Q80,70 72,70 L52,70 L42,79 L43,70 L36,70 Q28,70 28,62 L28,40 Q28,32 36,32 Z" />
+
+    <!-- Üst satır (İngilizce, soluk) -->
     <path
-        android:pathData="M441.06,124.619l-15.875,0l-0,31.75l15.875,0z"
-        android:strokeWidth="0.18791242"
-        android:fillColor="#ffaaee"
-        android:strokeColor="#00000000"
-        android:fillAlpha="1"/>
+        android:fillColor="#B8C9FF"
+        android:pathData="M37,43 L71,43 Q73,43 73,45 L73,47 Q73,49 71,49 L37,49 Q35,49 35,47 L35,45 Q35,43 37,43 Z" />
+
+    <!-- Alt satır (Türkçe, belirgin) -->
     <path
-        android:pathData="M387.615,124.619l-15.875,0l-0,31.75l15.875,0z"
-        android:strokeWidth="0.18791242"
-        android:fillColor="#ffaaee"
-        android:strokeColor="#00000000"
-        android:fillAlpha="1"/>
-    <group>
-      <clip-path android:pathData="m314.217,27.326a79.375,79.375 0,0 1,102.043 0l-51.021,60.805z M 0,0"/>
-      <path
-          android:pathData="M365.238,88.131m-58.208,0a58.208,58.208 0,1 1,116.417 0a58.208,58.208 0,1 1,-116.417 0"
-          android:strokeAlpha="1"
-          android:strokeWidth="8.46666718"
-          android:fillColor="#00000000"
-          android:strokeColor="#162d50"
-          android:fillAlpha="1"/>
-      <path
-          android:pathData="M365.238,88.131m-41.242,0a41.242,41.242 0,1 1,82.484 0a41.242,41.242 0,1 1,-82.484 0"
-          android:strokeAlpha="1"
-          android:strokeWidth="8.46666718"
-          android:fillColor="#00000000"
-          android:strokeColor="#162d50"
-          android:fillAlpha="1"/>
-    </group>
-  </group>
+        android:fillColor="#3D6BF0"
+        android:pathData="M37,54 L62,54 Q64,54 64,56 L64,58 Q64,60 62,60 L37,60 Q35,60 35,58 L35,56 Q35,54 37,54 Z" />
 </vector>
