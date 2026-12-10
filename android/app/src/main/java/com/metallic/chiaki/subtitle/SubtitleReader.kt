@@ -36,6 +36,10 @@ class SubtitleReader(
 		private const val MIN_LETTERS = 3
 		/** Yazı bu kadar okuma üst üste görünmezse ekrandan kaldırılır (yanıp sönmesin). */
 		private const val EMPTY_READS_TO_CLEAR = 2
+		/** Altyazı bu yükseklikten aşağıda başlar (görüntünün alt %30'u). */
+		private const val SUBTITLE_TOP = 0.70f
+		/** Altyazı ortalıdır: ortası görüntü ortasından en fazla bu oranda sapar. */
+		private const val SUBTITLE_MAX_CENTER_OFFSET = 0.15f
 	}
 
 	private val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
@@ -119,9 +123,12 @@ class SubtitleReader(
 					val text = block.lines.joinToString(" ") { it.text }.replace(Regex("\\s+"), " ").trim()
 					if(text.count { it.isLetter() } < MIN_LETTERS || !looksLikeText(text))
 						return@mapNotNull null
+					val area = RectF(box.left / width, box.top / height, box.right / width, box.bottom / height)
+					if(!isSubtitleArea(area) || !text.any { it.isLowerCase() })
+						return@mapNotNull null
 					TextPiece(
 						text,
-						RectF(box.left / width, box.top / height, box.right / width, box.bottom / height),
+						area,
 						block.lines.size.coerceAtLeast(1))
 				}
 				handlePieces(pieces)
@@ -131,6 +138,13 @@ class SubtitleReader(
 				isBusy = false
 			}
 	}
+
+	/**
+	 * Sadece altyazı: ekranın alt kısmında ve ortalı yazılar. Görev metni,
+	 * menü, tabela, bildirim gibi diğer yazılar çevrilmez.
+	 */
+	private fun isSubtitleArea(area: RectF) =
+		area.top >= SUBTITLE_TOP && Math.abs(area.centerX() - 0.5f) <= SUBTITLE_MAX_CENTER_OFFSET
 
 	/**
 	 * Yanlış okunmuş çöp yazıları eler (ör. "D0, Intil", "K0000"): çoğu karakter harf
