@@ -106,6 +106,11 @@
     <string name="stream_on_screen_controls">Ekran tuşları</string>
     <string name="stream_touchpad_only">Sadece dokunmatik yüzey</string>
 
+    <string name="action_psn_login">PSN ile giriş yap</string>
+    <string name="psn_login_failed">PSN girişi tamamlanamadı. İnternet bağlantını kontrol edip tekrar dene.</string>
+    <string name="psn_login_success">Hesap numaran dolduruldu.</string>
+    <string name="regist_psn_login_hint">Bilmiyorsan aşağıdaki düğmeye bas, Sony hesabınla giriş yap; numara kendiliğinden yazılır.</string>
+
     <!-- Don't localize these -->
     <string name="preferences_discovery_enabled_key">discovery_enabled</string>
     <string name="preferences_on_screen_controls_enabled_key">on_screen_controls_enabled</string>
