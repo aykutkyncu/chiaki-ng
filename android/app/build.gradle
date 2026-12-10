@@ -67,10 +67,20 @@ android {
         freeCompilerArgs += "-opt-in=kotlin.ExperimentalUnsignedTypes"
     }
 
-    externalNativeBuild {
-        cmake {
-            version "3.22.1"
-            path rootCMakeLists
+    // Hızlı yerel derleme: hazir-jni/ klasörü varsa C/C++ kısmı derlenmez,
+    // oradaki hazır kütüphane kullanılır (Windows'ta C/C++ derlenemiyor).
+    // Bu klasör git'e girmez; GitHub derlemesi her zaman C/C++'ı baştan derler.
+    def hazirJni = file("hazir-jni").exists()
+    if (hazirJni) {
+        println("Hazır C/C++ kütüphanesi kullanılıyor (hazir-jni)")
+        sourceSets.main.jniLibs.srcDirs += ["hazir-jni"]
+        defaultConfig.ndk.abiFilters "arm64-v8a"
+    } else {
+        externalNativeBuild {
+            cmake {
+                version "3.22.1"
+                path rootCMakeLists
+            }
         }
     }
 
