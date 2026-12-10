@@ -99,6 +99,12 @@ android {
         signingConfigs.release.storePassword = properties.get("chiakiKeystorePW")
         signingConfigs.release.keyAlias = properties.get("chiakiKeyAlias")
         signingConfigs.release.keyPassword = properties.get("chiakiKeyPW")
+    } else if (file("debug.keystore").exists()) {
+        // Sabit test anahtarı: her derlemede aynı imza, telefondaki uygulama silinmeden güncellenir
+        signingConfigs.debug.storeFile = file("debug.keystore")
+        signingConfigs.debug.storePassword = "android"
+        signingConfigs.debug.keyAlias = "androiddebugkey"
+        signingConfigs.debug.keyPassword = "android"
     } else {
         println("Signing not enabled")
     }
