@@ -31,10 +31,17 @@ class StreamSession(val connectInfo: ConnectInfo, val logManager: LogManager, va
 	private var surfaceTexture: SurfaceTexture? = null
 	private var surface: Surface? = null
 
+	/**
+	 * Sadece izle: PS5'e hiçbir tuş/hareket komutu gönderilmez. Görüntü yalnızca
+	 * altyazı okumak için alınır; oyuncu kendi koluyla PS5'te oynamaya devam eder.
+	 */
+	@Volatile var isWatchOnly = true
+
 	init
 	{
 		input.controllerStateChangedCallback = {
-			session?.setControllerState(it)
+			if(!isWatchOnly)
+				session?.setControllerState(it)
 		}
 	}
 

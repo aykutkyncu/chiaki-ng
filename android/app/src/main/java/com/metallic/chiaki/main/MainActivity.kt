@@ -8,7 +8,12 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.view.ViewGroup
 import androidx.activity.addCallback
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.marginBottom
+import androidx.core.view.updateLayoutParams
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
@@ -42,6 +47,14 @@ class MainActivity : AppCompatActivity()
 		title = ""
 		setSupportActionBar(binding.toolbar)
 
+		// + düğmesi telefonun alt gezinme çubuğunun altında kalmasın
+		val fabMargin = binding.floatingActionButton.marginBottom
+		ViewCompat.setOnApplyWindowInsetsListener(binding.floatingActionButton) { view, insets ->
+			val bottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
+			view.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = fabMargin + bottom }
+			insets
+		}
+
 		binding.floatingActionButton.setOnClickListener {
 			expandFloatingActionButton(!binding.floatingActionButton.isExpanded)
 		}
@@ -60,7 +73,7 @@ class MainActivity : AppCompatActivity()
 		viewModel = ViewModelProvider(this, viewModelFactory { MainViewModel(getDatabase(this), Preferences(this)) })
 			.get(MainViewModel::class.java)
 
-		val recyclerViewAdapter = DisplayHostRecyclerViewAdapter(this::hostTriggered, this::wakeupHost, this::editHost, this::deleteHost)
+		val recyclerViewAdapter = DisplayHostRecyclerViewAdapter(this::hostTriggered, this::wakeupHost, this::editHost, this::deleteHost, this::reregisterHost)
 		binding.hostsRecyclerView.adapter = recyclerViewAdapter
 		binding.hostsRecyclerView.layoutManager = LinearLayoutManager(this)
 		viewModel.displayHosts.observe(this, Observer {
@@ -232,10 +245,40 @@ class MainActivity : AppCompatActivity()
 		}
 	}
 
+	/** Eşlemeyi silip eşleme ekranını açar: başka bir PSN hesabıyla eşlemek için. */
+	private fun reregisterHost(host: DisplayHost)
+	{
+		val registeredHost = host.registeredHost ?: return
+		MaterialAlertDialogBuilder(this)
+			.setMessage(R.string.alert_message_reregister)
+			.setPositiveButton(R.string.action_reregister) { _, _ ->
+				viewModel.deleteRegisteredHost(registeredHost)
+				Intent(this, RegistActivity::class.java).let {
+					it.putExtra(RegistActivity.EXTRA_HOST, host.host)
+					it.putExtra(RegistActivity.EXTRA_BROADCAST, false)
+					startActivity(it)
+				}
+			}
+			.setNegativeButton(R.string.action_regist_discard) { _, _ -> }
+			.show()
+	}
+
 	private fun deleteHost(host: DisplayHost)
 	{
+		val registeredHost = host.registeredHost
 		if(host !is ManualDisplayHost)
+		{
+			if(registeredHost == null)
+				return
+			MaterialAlertDialogBuilder(this)
+				.setMessage(getString(R.string.alert_message_delete_registered_host, host.name ?: host.host))
+				.setPositiveButton(R.string.action_delete) { _, _ ->
+					viewModel.deleteRegisteredHost(registeredHost)
+				}
+				.setNegativeButton(R.string.action_keep) { _, _ -> }
+				.show()
 			return
+		}
 		MaterialAlertDialogBuilder(this)
 			.setMessage(getString(R.string.alert_message_delete_manual_host, host.manualHost.host))
 			.setPositiveButton(R.string.action_delete) { _, _ ->

@@ -32,8 +32,9 @@ class DisplayHostRecyclerViewAdapter(
 	val clickCallback: (DisplayHost) -> Unit,
 	val wakeupCallback: (DisplayHost) -> Unit,
 	val editCallback: (DisplayHost) -> Unit,
-	val deleteCallback: (DisplayHost) -> Unit
-): RecyclerView.Adapter<DisplayHostRecyclerViewAdapter.ViewHolder>()
+	val deleteCallback: (DisplayHost) -> Unit,
+	val reregisterCallback: (DisplayHost) -> Unit
+):RecyclerView.Adapter<DisplayHostRecyclerViewAdapter.ViewHolder>()
 {
 	var hosts: List<DisplayHost> = listOf()
 		set(value)
@@ -90,21 +91,25 @@ class DisplayHostRecyclerViewAdapter(
 			)
 			it.root.setOnClickListener { clickCallback(host) }
 
-			val canWakeup = host.registeredHost != null
-			val canEditDelete = host is ManualDisplayHost
-			if(canWakeup || canEditDelete)
+			val isRegistered = host.registeredHost != null
+			val canEdit = host is ManualDisplayHost
+			// Eşlenmiş PS5'in eşlemesi de silinebilsin (hesap değiştirmek için)
+			val canDelete = canEdit || isRegistered
+			if(isRegistered || canEdit)
 			{
 				it.menuButton.isVisible = true
 				it.menuButton.setOnClickListener { _ ->
 					val menu = PopupMenu(context, it.menuButton)
 					menu.menuInflater.inflate(R.menu.display_host, menu.menu)
-					menu.menu.findItem(R.id.action_wakeup).isVisible = canWakeup
-					menu.menu.findItem(R.id.action_edit).isVisible = canEditDelete
-					menu.menu.findItem(R.id.action_delete).isVisible = canEditDelete
+					menu.menu.findItem(R.id.action_wakeup).isVisible = isRegistered
+					menu.menu.findItem(R.id.action_reregister).isVisible = isRegistered
+					menu.menu.findItem(R.id.action_edit).isVisible = canEdit
+					menu.menu.findItem(R.id.action_delete).isVisible = canDelete
 					menu.setOnMenuItemClickListener { menuItem ->
 						when(menuItem.itemId)
 						{
 							R.id.action_wakeup -> wakeupCallback(host)
+							R.id.action_reregister -> reregisterCallback(host)
 							R.id.action_edit -> editCallback(host)
 							R.id.action_delete -> deleteCallback(host)
 							else -> return@setOnMenuItemClickListener false

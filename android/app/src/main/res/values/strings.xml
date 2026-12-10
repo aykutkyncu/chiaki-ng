@@ -94,7 +94,9 @@
     <string name="preferences_motion_enabled_summary">Telefonun hareket sensörünü kol gibi kullan</string>
     <string name="preferences_button_haptic_enabled_title">Dokunma titreşimi</string>
     <string name="preferences_button_haptic_enabled_summary">Ekrandaki tuşlara basınca kısa titreşim</string>
-    <string name="alert_message_delete_registered_host">%1$s eşlemesi silinsin mi?</string>
+    <string name="alert_message_delete_registered_host">%1$s eşlemesi silinsin mi? Tekrar bağlanmak için yeniden eşlemen gerekir.</string>
+    <string name="action_reregister">Başka hesapla yeniden eşle</string>
+    <string name="alert_message_reregister">Mevcut eşleme silinip eşleme ekranı açılacak. Orada \"PSN ile giriş yap\" ile istediğin hesaba girebilirsin.</string>
     <string name="alert_message_delete_manual_host">%s silinsin mi?</string>
     <string name="action_keep">Kalsın</string>
     <string name="action_delete">Sil</string>
@@ -111,6 +113,7 @@
     <string name="psn_login_success">Hesap numaran dolduruldu.</string>
     <string name="regist_psn_login_hint">Bilmiyorsan aşağıdaki düğmeye bas, Sony hesabınla giriş yap; numara kendiliğinden yazılır.</string>
     <string name="subtitle_switch">Türkçe altyazı</string>
+    <string name="watch_only_switch">Sadece izle (kendi kolunla oyna)</string>
     <string name="subtitle_model_downloading">Türkçe çeviri hazırlanıyor… (ilk seferde bir kez, ~30 MB)</string>
     <string name="subtitle_model_failed">Çeviri hazırlanamadı. İnternet bağlantını kontrol edip oyunu yeniden aç.</string>
 

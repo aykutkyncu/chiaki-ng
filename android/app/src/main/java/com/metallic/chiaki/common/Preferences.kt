@@ -74,6 +74,10 @@ class Preferences(context: Context)
 		get() = sharedPreferences.getBoolean(touchpadOnlyEnabledKey, false)
 		set(value) { sharedPreferences.edit().putBoolean(touchpadOnlyEnabledKey, value).apply() }
 
+	var watchOnlyEnabled
+		get() = sharedPreferences.getBoolean("watch_only_enabled", true)
+		set(value) { sharedPreferences.edit().putBoolean("watch_only_enabled", value).apply() }
+
 	var subtitleTranslationEnabled
 		get() = sharedPreferences.getBoolean("subtitle_translation_enabled", true)
 		set(value) { sharedPreferences.edit().putBoolean("subtitle_translation_enabled", value).apply() }

@@ -53,6 +53,16 @@ class MainViewModel(val database: AppDatabase, val preferences: Preferences): Vi
 		}
 	}
 
+	/** PS5 eşlemesini siler; PS5 listede kalır ama yeniden eşlenmesi gerekir. */
+	fun deleteRegisteredHost(registeredHost: RegisteredHost)
+	{
+		viewModelScope.launch(Dispatchers.IO) {
+			try {
+				database.registeredHostDao().delete(registeredHost)
+			} catch(_: Exception) {}
+		}
+	}
+
 	override fun onCleared()
 	{
 		super.onCleared()

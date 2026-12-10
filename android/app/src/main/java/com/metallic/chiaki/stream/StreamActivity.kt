@@ -112,6 +112,15 @@ class StreamActivity : AppCompatActivity()
 			showOverlay()
 		}
 
+		val preferences = Preferences(this)
+		binding.watchOnlySwitch.isChecked = preferences.watchOnlyEnabled
+		applyWatchOnly(preferences.watchOnlyEnabled)
+		binding.watchOnlySwitch.setOnCheckedChangeListener { _, isChecked ->
+			preferences.watchOnlyEnabled = isChecked
+			applyWatchOnly(isChecked)
+			showOverlay()
+		}
+
 		binding.displayModeToggle.addOnButtonCheckedListener { _, _, _ ->
 			adjustStreamViewAspect()
 			showOverlay()
@@ -170,6 +179,25 @@ class StreamActivity : AppCompatActivity()
 			}
 			showOverlay()
 		}
+	}
+
+	/**
+	 * Sadece izle açıkken telefon PS5'e komut göndermez ve ekran tuşları gizlenir;
+	 * oyuncu kendi koluyla PS5'te oynar. Kapalıyken telefon kol gibi kullanılabilir.
+	 */
+	private fun applyWatchOnly(isWatchOnly: Boolean)
+	{
+		viewModel.session.isWatchOnly = isWatchOnly
+		// Ekran tuşlarının görünürlüğünü kendi ayarları yönetir; onları buradan kapatıp açıyoruz
+		if(isWatchOnly)
+		{
+			viewModel.setOnScreenControlsEnabled(false)
+			viewModel.setTouchpadOnlyEnabled(false)
+		}
+		else if(!binding.touchpadOnlySwitch.isChecked)
+			viewModel.setOnScreenControlsEnabled(true)
+		binding.onScreenControlsSwitch.isVisible = !isWatchOnly
+		binding.touchpadOnlySwitch.isVisible = !isWatchOnly
 	}
 
 	/** En son okunan satır; geç gelen eski çeviriler ekrana basılmasın diye. */
