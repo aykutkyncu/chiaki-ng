@@ -30,6 +30,8 @@ import com.metallic.chiaki.lib.ConnectVideoProfile
 import com.metallic.chiaki.session.*
 import com.metallic.chiaki.subtitle.SubtitleReader
 import com.metallic.chiaki.subtitle.SubtitleTranslator
+import com.metallic.chiaki.subtitle.TextPiece
+import com.metallic.chiaki.subtitle.TranslatedPiece
 import com.metallic.chiaki.touchcontrols.DefaultTouchControlsFragment
 import com.metallic.chiaki.touchcontrols.TouchControlsFragment
 import com.metallic.chiaki.touchcontrols.TouchpadOnlyFragment
@@ -152,13 +154,14 @@ class StreamActivity : AppCompatActivity()
 	private var subtitleReader: SubtitleReader? = null
 	private var subtitleTranslator: SubtitleTranslator? = null
 
-	/** Altyazı okuma + çeviri: okunan İngilizce satır çevrilip ekranın üstünde gösterilir. */
+	/** Ekran çevirisi: ekrandaki yazılar okunur, Türkçesi aynı yerlerine çizilir. */
 	private fun setupSubtitles()
 	{
 		val preferences = Preferences(this)
 		val translator = SubtitleTranslator()
 		subtitleTranslator = translator
-		subtitleReader = SubtitleReader(binding.surfaceView) { text -> showSubtitle(text) }
+		binding.translationOverlay.videoView = binding.surfaceView
+		subtitleReader = SubtitleReader(binding.surfaceView) { pieces -> translatePieces(pieces) }
 
 		translator.prepare { state ->
 			when(state)
@@ -169,16 +172,28 @@ class StreamActivity : AppCompatActivity()
 			}
 		}
 
-		binding.subtitleSwitch.isChecked = preferences.subtitleTranslationEnabled
-		binding.subtitleSwitch.setOnCheckedChangeListener { _, isChecked ->
-			preferences.subtitleTranslationEnabled = isChecked
-			if(isChecked) subtitleReader?.start() else
+		updateTranslateButton(preferences.subtitleTranslationEnabled)
+		binding.translateToggleButton.setOnClickListener {
+			val isEnabled = !preferences.subtitleTranslationEnabled
+			preferences.subtitleTranslationEnabled = isEnabled
+			updateTranslateButton(isEnabled)
+			if(isEnabled) subtitleReader?.start() else
 			{
 				subtitleReader?.stop()
-				binding.subtitleTextView.isVisible = false
+				translationGeneration++
+				binding.translationOverlay.clear()
 			}
-			showOverlay()
 		}
+	}
+
+	/** TR düğmesi: açıkken mavi, kapalıyken gri ve üstü çizili. */
+	private fun updateTranslateButton(isEnabled: Boolean)
+	{
+		binding.translateToggleButton.backgroundTintList = android.content.res.ColorStateList.valueOf(
+			if(isEnabled) 0xFF3D6BF0.toInt() else 0xFF555A66.toInt())
+		binding.translateToggleButton.paintFlags =
+			if(isEnabled) binding.translateToggleButton.paintFlags and android.graphics.Paint.STRIKE_THRU_TEXT_FLAG.inv()
+			else binding.translateToggleButton.paintFlags or android.graphics.Paint.STRIKE_THRU_TEXT_FLAG
 	}
 
 	/**
@@ -200,24 +215,29 @@ class StreamActivity : AppCompatActivity()
 		binding.touchpadOnlySwitch.isVisible = !isWatchOnly
 	}
 
-	/** En son okunan satır; geç gelen eski çeviriler ekrana basılmasın diye. */
-	private var latestEnglish = ""
+	/** Her yeni ekran okumasında artar; geç gelen eski çeviriler çizilmesin diye. */
+	private var translationGeneration = 0
 
-	private fun showSubtitle(english: String)
+	private fun translatePieces(pieces: List<TextPiece>)
 	{
-		latestEnglish = english
+		val generation = ++translationGeneration
 		val translator = subtitleTranslator ?: return
-		if(english.isEmpty() || translator.state != SubtitleTranslator.State.Ready)
+		if(pieces.isEmpty() || translator.state != SubtitleTranslator.State.Ready)
 		{
-			if(translator.state == SubtitleTranslator.State.Ready)
-				binding.subtitleTextView.isVisible = false
+			binding.translationOverlay.clear()
 			return
 		}
-		translator.translate(english) { turkish ->
-			if(isFinishing || isDestroyed || !binding.subtitleSwitch.isChecked || english != latestEnglish)
-				return@translate
-			binding.subtitleTextView.text = turkish
-			binding.subtitleTextView.isVisible = true
+		val results = arrayOfNulls<TranslatedPiece>(pieces.size)
+		var remaining = pieces.size
+		pieces.forEachIndexed { index, piece ->
+			translator.translate(piece.text) { turkish ->
+				if(generation != translationGeneration || isFinishing || isDestroyed)
+					return@translate
+				results[index] = TranslatedPiece(turkish, piece.box, piece.lineCount)
+				remaining--
+				if(remaining == 0)
+					binding.translationOverlay.show(results.filterNotNull())
+			}
 		}
 	}
 

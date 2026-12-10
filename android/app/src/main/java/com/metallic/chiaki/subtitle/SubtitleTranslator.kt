@@ -72,6 +72,8 @@ class SubtitleTranslator
 				cache[text] = translated
 				onResult(translated)
 			}
+			// Çevrilemezse aslını göster; diğer parçalar beklemede kalmasın
+			.addOnFailureListener { onResult(text) }
 	}
 
 	fun close()

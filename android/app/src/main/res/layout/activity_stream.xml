@@ -20,6 +20,12 @@
             android:layout_height="wrap_content"/>
     </com.metallic.chiaki.stream.AspectRatioFrameLayout>
 
+    <!-- Ekrandaki İngilizce yazıların üstüne Türkçesi çizilir -->
+    <com.metallic.chiaki.subtitle.TranslationOverlayView
+        android:id="@+id/translationOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"/>
+
     <!-- Okunan altyazı: oyunun kendi altyazısını kapatmasın diye üstte -->
     <TextView
         android:id="@+id/subtitleTextView"
@@ -59,27 +65,13 @@
         android:layout_height="match_parent"
         android:fitsSystemWindows="true">
 
-        <!-- Altyazı çevirisini aç/kapat (ekrana dokununca görünen menüde, sol üstte) -->
-        <com.google.android.material.switchmaterial.SwitchMaterial
-            android:id="@+id/subtitleSwitch"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            android:layout_margin="12dp"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
-            android:background="@color/stream_overlay_background"
-            android:text="@string/subtitle_switch"
-            app:switchPadding="8dp"
-            android:textColor="@color/stream_text"/>
-
         <!-- Sadece izle: telefon PS5'e komut göndermez, oyuncu kendi koluyla oynar -->
         <com.google.android.material.switchmaterial.SwitchMaterial
             android:id="@+id/watchOnlySwitch"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:layout_constraintTop_toBottomOf="@id/subtitleSwitch"
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginTop="12dp"
             app:layout_constraintStart_toStartOf="parent"
             android:layout_marginStart="12dp"
             android:paddingStart="12dp"
@@ -161,5 +153,22 @@
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- Çeviriyi aç/kapat: her zaman görünür -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/translateToggleButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_margin="16dp"
+        android:minWidth="0dp"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:text="TR"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:textColor="#FFFFFF"
+        android:alpha="0.85"
+        app:cornerRadius="20dp"/>
 
 </FrameLayout>
