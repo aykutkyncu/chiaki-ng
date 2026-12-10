@@ -29,6 +29,7 @@ import com.metallic.chiaki.lib.ConnectInfo
 import com.metallic.chiaki.lib.ConnectVideoProfile
 import com.metallic.chiaki.session.*
 import com.metallic.chiaki.subtitle.SubtitleReader
+import com.metallic.chiaki.subtitle.SubtitleTranslator
 import com.metallic.chiaki.touchcontrols.DefaultTouchControlsFragment
 import com.metallic.chiaki.touchcontrols.TouchControlsFragment
 import com.metallic.chiaki.touchcontrols.TouchpadOnlyFragment
@@ -118,10 +119,7 @@ class StreamActivity : AppCompatActivity()
 
 		//viewModel.session.attachToTextureView(textureView)
 		viewModel.session.attachToSurfaceView(binding.surfaceView)
-		subtitleReader = SubtitleReader(binding.surfaceView) { text ->
-			binding.subtitleTextView.text = text
-			binding.subtitleTextView.isVisible = true
-		}
+		setupSubtitles()
 		viewModel.session.state.observe(this, Observer { this.stateChanged(it) })
 		adjustStreamViewAspect()
 
@@ -143,6 +141,63 @@ class StreamActivity : AppCompatActivity()
 
 	private var controlsJob: Job? = null
 	private var subtitleReader: SubtitleReader? = null
+	private var subtitleTranslator: SubtitleTranslator? = null
+
+	/** Altyazı okuma + çeviri: okunan İngilizce satır çevrilip ekranın üstünde gösterilir. */
+	private fun setupSubtitles()
+	{
+		val preferences = Preferences(this)
+		val translator = SubtitleTranslator()
+		subtitleTranslator = translator
+		subtitleReader = SubtitleReader(binding.surfaceView) { text -> showSubtitle(text) }
+
+		translator.prepare { state ->
+			when(state)
+			{
+				SubtitleTranslator.State.Downloading -> showStatus(R.string.subtitle_model_downloading)
+				SubtitleTranslator.State.Failed -> showStatus(R.string.subtitle_model_failed)
+				SubtitleTranslator.State.Ready -> binding.subtitleTextView.isVisible = false
+			}
+		}
+
+		binding.subtitleSwitch.isChecked = preferences.subtitleTranslationEnabled
+		binding.subtitleSwitch.setOnCheckedChangeListener { _, isChecked ->
+			preferences.subtitleTranslationEnabled = isChecked
+			if(isChecked) subtitleReader?.start() else
+			{
+				subtitleReader?.stop()
+				binding.subtitleTextView.isVisible = false
+			}
+			showOverlay()
+		}
+	}
+
+	/** En son okunan satır; geç gelen eski çeviriler ekrana basılmasın diye. */
+	private var latestEnglish = ""
+
+	private fun showSubtitle(english: String)
+	{
+		latestEnglish = english
+		val translator = subtitleTranslator ?: return
+		if(english.isEmpty() || translator.state != SubtitleTranslator.State.Ready)
+		{
+			if(translator.state == SubtitleTranslator.State.Ready)
+				binding.subtitleTextView.isVisible = false
+			return
+		}
+		translator.translate(english) { turkish ->
+			if(isFinishing || isDestroyed || !binding.subtitleSwitch.isChecked || english != latestEnglish)
+				return@translate
+			binding.subtitleTextView.text = turkish
+			binding.subtitleTextView.isVisible = true
+		}
+	}
+
+	private fun showStatus(messageRes: Int)
+	{
+		binding.subtitleTextView.setText(messageRes)
+		binding.subtitleTextView.isVisible = true
+	}
 
 	override fun onAttachFragment(fragment: Fragment)
 	{
@@ -164,7 +219,8 @@ class StreamActivity : AppCompatActivity()
 		super.onResume()
 		hideSystemUI()
 		viewModel.session.resume()
-		subtitleReader?.start()
+		if(Preferences(this).subtitleTranslationEnabled)
+			subtitleReader?.start()
 	}
 
 	override fun onPause()
@@ -178,6 +234,7 @@ class StreamActivity : AppCompatActivity()
 	{
 		super.onDestroy()
 		subtitleReader?.close()
+		subtitleTranslator?.close()
 		controlsJob?.cancel()
 	}
 

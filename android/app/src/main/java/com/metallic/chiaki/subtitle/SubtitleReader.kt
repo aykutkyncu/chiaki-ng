@@ -31,6 +31,10 @@ class SubtitleReader(
 		private const val BOTTOM_FRACTION = 0.30f
 		/** Küçük ölçekli kare: okuma için yeterli, hızlı. */
 		private const val CAPTURE_WIDTH = 1280
+		/** Bundan kısa yazılar (tuş simgeleri, sayılar) altyazı sayılmaz. */
+		private const val MIN_TEXT_LENGTH = 4
+		/** Bu kadar kare üst üste yazı yoksa altyazı bitti sayılır (~1,5 sn). */
+		private const val EMPTY_FRAMES_TO_CLEAR = 3
 	}
 
 	private val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
@@ -39,6 +43,7 @@ class SubtitleReader(
 	private var isRunning = false
 	@Volatile private var isBusy = false
 	private var lastText = ""
+	private var emptyCount = 0
 
 	fun start()
 	{
@@ -52,6 +57,8 @@ class SubtitleReader(
 	fun stop()
 	{
 		isRunning = false
+		lastText = ""
+		emptyCount = 0
 		mainHandler.removeCallbacks(tick)
 		copyThread?.quitSafely()
 		copyThread = null
@@ -72,16 +79,18 @@ class SubtitleReader(
 	{
 		val thread = copyThread ?: return
 		val surface = surfaceView.holder.surface
-		if(isBusy || surface == null || !surface.isValid || surfaceView.width == 0 || surfaceView.height == 0)
+		// PixelCopy koordinatları görünümün değil, yüzeyin (görüntü tamponunun) boyutundadır
+		val frame = surfaceView.holder.surfaceFrame
+		if(isBusy || surface == null || !surface.isValid || frame.width() <= 0 || frame.height() <= 0)
 			return
 
 		// Görüntünün oranını koruyarak küçült, sadece alt bölümü kopyala
-		val scale = CAPTURE_WIDTH.toFloat() / surfaceView.width
-		val fullHeight = (surfaceView.height * scale).toInt()
+		val scale = CAPTURE_WIDTH.toFloat() / frame.width()
+		val fullHeight = (frame.height() * scale).toInt()
 		val cropHeight = (fullHeight * BOTTOM_FRACTION).toInt().coerceAtLeast(1)
 		val bitmap = Bitmap.createBitmap(CAPTURE_WIDTH, cropHeight, Bitmap.Config.ARGB_8888)
-		val srcTop = (surfaceView.height * (1f - BOTTOM_FRACTION)).toInt()
-		val srcRect = Rect(0, srcTop, surfaceView.width, surfaceView.height)
+		val srcTop = (frame.height() * (1f - BOTTOM_FRACTION)).toInt()
+		val srcRect = Rect(0, srcTop, frame.width(), frame.height())
 
 		isBusy = true
 		try
@@ -108,17 +117,41 @@ class SubtitleReader(
 	{
 		recognizer.process(InputImage.fromBitmap(bitmap, 0))
 			.addOnSuccessListener { result ->
-				val text = result.textBlocks.joinToString("\n") { it.text }.trim()
-				if(text.isNotEmpty() && text != lastText)
-				{
-					lastText = text
-					onText(text)
-				}
+				// Satır sonlarını boşluğa çevir: çeviri cümleyi bütün görsün
+				val text = result.textBlocks
+					.joinToString(" ") { it.text.replace('\n', ' ') }
+					.replace(Regex("\\s+"), " ")
+					.trim()
+				handleText(text)
 			}
 			.addOnCompleteListener {
 				bitmap.recycle()
 				isBusy = false
 			}
+	}
+
+	/**
+	 * Yeni satırı bildirir. Altyazı ekrandan kalkınca (birkaç kare üst üste boş)
+	 * boş metin bildirir ki ekrandaki kutu da kalksın.
+	 */
+	private fun handleText(text: String)
+	{
+		if(text.length < MIN_TEXT_LENGTH)
+		{
+			emptyCount++
+			if(emptyCount == EMPTY_FRAMES_TO_CLEAR && lastText.isNotEmpty())
+			{
+				lastText = ""
+				onText("")
+			}
+			return
+		}
+		emptyCount = 0
+		if(text != lastText)
+		{
+			lastText = text
+			onText(text)
+		}
 	}
 
 	fun close()

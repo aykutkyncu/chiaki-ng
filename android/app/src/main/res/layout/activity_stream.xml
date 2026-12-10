@@ -59,6 +59,21 @@
         android:layout_height="match_parent"
         android:fitsSystemWindows="true">
 
+        <!-- Altyazı çevirisini aç/kapat (ekrana dokununca görünen menüde, sol üstte) -->
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/subtitleSwitch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            android:layout_margin="12dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:background="@color/stream_overlay_background"
+            android:text="@string/subtitle_switch"
+            app:switchPadding="8dp"
+            android:textColor="@color/stream_text"/>
+
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

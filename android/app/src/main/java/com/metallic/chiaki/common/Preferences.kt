@@ -74,6 +74,10 @@ class Preferences(context: Context)
 		get() = sharedPreferences.getBoolean(touchpadOnlyEnabledKey, false)
 		set(value) { sharedPreferences.edit().putBoolean(touchpadOnlyEnabledKey, value).apply() }
 
+	var subtitleTranslationEnabled
+		get() = sharedPreferences.getBoolean("subtitle_translation_enabled", true)
+		set(value) { sharedPreferences.edit().putBoolean("subtitle_translation_enabled", value).apply() }
+
 	val rumbleEnabledKey get() = resources.getString(R.string.preferences_rumble_enabled_key)
 	var rumbleEnabled
 		get() = sharedPreferences.getBoolean(rumbleEnabledKey, true)

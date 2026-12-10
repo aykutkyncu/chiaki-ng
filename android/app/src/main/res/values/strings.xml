@@ -110,6 +110,9 @@
     <string name="psn_login_failed">PSN girişi tamamlanamadı. İnternet bağlantını kontrol edip tekrar dene.</string>
     <string name="psn_login_success">Hesap numaran dolduruldu.</string>
     <string name="regist_psn_login_hint">Bilmiyorsan aşağıdaki düğmeye bas, Sony hesabınla giriş yap; numara kendiliğinden yazılır.</string>
+    <string name="subtitle_switch">Türkçe altyazı</string>
+    <string name="subtitle_model_downloading">Türkçe çeviri hazırlanıyor… (ilk seferde bir kez, ~30 MB)</string>
+    <string name="subtitle_model_failed">Çeviri hazırlanamadı. İnternet bağlantını kontrol edip oyunu yeniden aç.</string>
 
     <!-- Don't localize these -->
     <string name="preferences_discovery_enabled_key">discovery_enabled</string>
