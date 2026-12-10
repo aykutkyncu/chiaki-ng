@@ -28,7 +28,9 @@ class SubtitleReader(
 		/** Kaç milisaniyede bir kare alınacak (saniyede ~2 kez). */
 		private const val INTERVAL_MS = 500L
 		/** Görüntünün alttaki ne kadarlık kısmı taranacak (altyazılar genelde orada). */
-		private const val BOTTOM_FRACTION = 0.30f
+		private const val BOTTOM_FRACTION = 0.22f
+		/** Altyazılar ortalıdır: satırın ortası görüntü ortasından en fazla bu oranda sapabilir. */
+		private const val MAX_CENTER_OFFSET = 0.18f
 		/** Küçük ölçekli kare: okuma için yeterli, hızlı. */
 		private const val CAPTURE_WIDTH = 1280
 		/** Bundan kısa yazılar (tuş simgeleri, sayılar) altyazı sayılmaz. */
@@ -118,8 +120,11 @@ class SubtitleReader(
 		recognizer.process(InputImage.fromBitmap(bitmap, 0))
 			.addOnSuccessListener { result ->
 				// Satır sonlarını boşluğa çevir: çeviri cümleyi bütün görsün
+				val width = bitmap.width
 				val text = result.textBlocks
-					.joinToString(" ") { it.text.replace('\n', ' ') }
+					.flatMap { it.lines }
+					.filter { isSubtitleLine(it.text, it.boundingBox, width) }
+					.joinToString(" ") { it.text }
 					.replace(Regex("\\s+"), " ")
 					.trim()
 				handleText(text)
@@ -128,6 +133,18 @@ class SubtitleReader(
 				bitmap.recycle()
 				isBusy = false
 			}
+	}
+
+	/**
+	 * Oyundaki tabela, menü, harita yazılarını eler: altyazı satırı ortalıdır
+	 * ve küçük harf içerir (tabelalar genelde tamamen BÜYÜK harftir).
+	 */
+	private fun isSubtitleLine(text: String, box: Rect?, width: Int): Boolean
+	{
+		if(box == null || !text.any { it.isLowerCase() })
+			return false
+		val offset = Math.abs(box.exactCenterX() - width / 2f) / width
+		return offset <= MAX_CENTER_OFFSET
 	}
 
 	/**
