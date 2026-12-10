@@ -28,6 +28,7 @@ import com.metallic.chiaki.databinding.ActivityStreamBinding
 import com.metallic.chiaki.lib.ConnectInfo
 import com.metallic.chiaki.lib.ConnectVideoProfile
 import com.metallic.chiaki.session.*
+import com.metallic.chiaki.subtitle.SubtitleReader
 import com.metallic.chiaki.touchcontrols.DefaultTouchControlsFragment
 import com.metallic.chiaki.touchcontrols.TouchControlsFragment
 import com.metallic.chiaki.touchcontrols.TouchpadOnlyFragment
@@ -117,6 +118,10 @@ class StreamActivity : AppCompatActivity()
 
 		//viewModel.session.attachToTextureView(textureView)
 		viewModel.session.attachToSurfaceView(binding.surfaceView)
+		subtitleReader = SubtitleReader(binding.surfaceView) { text ->
+			binding.subtitleTextView.text = text
+			binding.subtitleTextView.isVisible = true
+		}
 		viewModel.session.state.observe(this, Observer { this.stateChanged(it) })
 		adjustStreamViewAspect()
 
@@ -137,6 +142,7 @@ class StreamActivity : AppCompatActivity()
 	}
 
 	private var controlsJob: Job? = null
+	private var subtitleReader: SubtitleReader? = null
 
 	override fun onAttachFragment(fragment: Fragment)
 	{
@@ -158,17 +164,20 @@ class StreamActivity : AppCompatActivity()
 		super.onResume()
 		hideSystemUI()
 		viewModel.session.resume()
+		subtitleReader?.start()
 	}
 
 	override fun onPause()
 	{
 		super.onPause()
+		subtitleReader?.stop()
 		viewModel.session.pause()
 	}
 
 	override fun onDestroy()
 	{
 		super.onDestroy()
+		subtitleReader?.close()
 		controlsJob?.cancel()
 	}
 
