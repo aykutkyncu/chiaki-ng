@@ -1,0 +1,37 @@
+# Android APK'sını GitHub'ın Linux sunucusunda derler (Windows'ta derlenemiyor).
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, ps5-ceviri]
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Gerekli Linux araçları
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y protobuf-compiler python3-protobuf python3-grpc-tools
+
+      - name: Android NDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358" "cmake;3.22.1" > /dev/null
+
+      - name: Derle
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ps5-ceviri-apk
+          path: android/app/build/outputs/apk/debug/*.apk
