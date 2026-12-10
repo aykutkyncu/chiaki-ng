@@ -39,7 +39,7 @@ class TranslationOverlayView @JvmOverloads constructor(
 	var videoView: View? = null
 
 	private var pieces: List<TranslatedPiece> = emptyList()
-	private val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xE6101010.toInt() }
+	private val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF101010.toInt() }
 	private val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt() }
 	private val ownLocation = IntArray(2)
 	private val videoLocation = IntArray(2)
@@ -92,7 +92,14 @@ class TranslationOverlayView @JvmOverloads constructor(
 		val centerY = top + piece.box.centerY() * videoHeight
 		val drawLeft = (centerX - layoutWidth / 2f).coerceIn(left, left + videoWidth - layoutWidth)
 		val drawTop = (centerY - layout.height / 2f).coerceIn(top, (top + videoHeight - layout.height).coerceAtLeast(top))
-		rect.set(drawLeft - padding, drawTop - padding, drawLeft + layoutWidth + padding, drawTop + layout.height + padding)
+		// Kutu, İngilizce yazıyı da tamamen örtsün
+		val originalLeft = left + piece.box.left * videoWidth
+		val originalTop = top + piece.box.top * videoHeight
+		rect.set(
+			minOf(drawLeft, originalLeft) - padding,
+			minOf(drawTop, originalTop) - padding,
+			maxOf(drawLeft + layoutWidth, originalLeft + boxWidth) + padding,
+			maxOf(drawTop + layout.height, originalTop + boxHeight) + padding)
 		canvas.drawRoundRect(rect, dp(CORNER_DP), dp(CORNER_DP), backgroundPaint)
 		canvas.save()
 		canvas.translate(drawLeft, drawTop)

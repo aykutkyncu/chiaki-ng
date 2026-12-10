@@ -222,21 +222,19 @@ class StreamActivity : AppCompatActivity()
 	{
 		val generation = ++translationGeneration
 		val translator = subtitleTranslator ?: return
-		if(pieces.isEmpty() || translator.state != SubtitleTranslator.State.Ready)
+		if(pieces.isEmpty())
 		{
 			binding.translationOverlay.clear()
 			return
 		}
 		val results = arrayOfNulls<TranslatedPiece>(pieces.size)
-		var remaining = pieces.size
+		// Her çeviri hazır olunca hemen gösterilir; hepsini beklemez
 		pieces.forEachIndexed { index, piece ->
 			translator.translate(piece.text) { turkish ->
 				if(generation != translationGeneration || isFinishing || isDestroyed)
 					return@translate
 				results[index] = TranslatedPiece(turkish, piece.box, piece.lineCount)
-				remaining--
-				if(remaining == 0)
-					binding.translationOverlay.show(results.filterNotNull())
+				binding.translationOverlay.show(results.filterNotNull())
 			}
 		}
 	}

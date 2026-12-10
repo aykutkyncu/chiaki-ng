@@ -29,11 +29,13 @@ class SubtitleReader(
 	companion object
 	{
 		/** Kaç milisaniyede bir kare alınacak. */
-		private const val INTERVAL_MS = 600L
+		private const val INTERVAL_MS = 300L
 		/** Küçültülmüş kare genişliği: okuma için yeterli, hızlı. */
-		private const val CAPTURE_WIDTH = 1280
+		private const val CAPTURE_WIDTH = 960
 		/** En az bu kadar harf içermeyen yazılar (sayılar, simgeler) atlanır. */
 		private const val MIN_LETTERS = 3
+		/** Yazı bu kadar okuma üst üste görünmezse ekrandan kaldırılır (yanıp sönmesin). */
+		private const val EMPTY_READS_TO_CLEAR = 2
 	}
 
 	private val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
@@ -42,6 +44,7 @@ class SubtitleReader(
 	private var isRunning = false
 	@Volatile private var isBusy = false
 	private var lastKey = ""
+	private var emptyCount = 0
 
 	fun start()
 	{
@@ -114,7 +117,7 @@ class SubtitleReader(
 				val pieces = result.textBlocks.mapNotNull { block ->
 					val box = block.boundingBox ?: return@mapNotNull null
 					val text = block.lines.joinToString(" ") { it.text }.replace(Regex("\\s+"), " ").trim()
-					if(text.count { it.isLetter() } < MIN_LETTERS)
+					if(text.count { it.isLetter() } < MIN_LETTERS || !looksLikeText(text))
 						return@mapNotNull null
 					TextPiece(
 						text,
@@ -129,9 +132,29 @@ class SubtitleReader(
 			}
 	}
 
+	/**
+	 * Yanlış okunmuş çöp yazıları eler (ör. "D0, Intil", "K0000"): çoğu karakter harf
+	 * olmalı ve en az bir düzgün kelime (3+ harf) bulunmalı.
+	 */
+	private fun looksLikeText(text: String): Boolean
+	{
+		val visible = text.count { !it.isWhitespace() }
+		if(visible == 0 || text.count { it.isLetter() } < visible * 0.75f)
+			return false
+		val hasRealWord = text.split(' ').any { word ->
+			val core = word.trim { !it.isLetterOrDigit() }
+			core.length >= 3 && core.all { it.isLetter() || it == '\'' }
+		}
+		return hasRealWord && text.any { it.lowercaseChar() in "aeiouy" }
+	}
+
 	/** Ekrandaki yazılar değiştiyse bildirir (aynı ekran tekrar tekrar çevrilmesin). */
 	private fun handlePieces(pieces: List<TextPiece>)
 	{
+		if(pieces.isEmpty() && ++emptyCount < EMPTY_READS_TO_CLEAR)
+			return
+		if(pieces.isNotEmpty())
+			emptyCount = 0
 		val key = pieces.joinToString("|") { it.text }
 		if(key == lastKey)
 			return
